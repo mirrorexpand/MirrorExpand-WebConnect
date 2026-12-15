@@ -1,16 +1,12 @@
-# MirrorExpand Signal Server v1.0 — experimental
+# Independent Desktop Edition
 
-Deploy from Windows PowerShell or Command Prompt with Node.js LTS installed. Extract this ZIP, open a terminal in the folder containing wrangler.toml, then run:
+Use Android v3.0 and Web Connect v1.5 with the existing Signal Server v1.1. No Cloudflare or DNS changes required. Install Android with the same signing key; upload website files to the existing GitHub Pages repository root, retaining CNAME, then hard refresh.
 
-```
-npm install
-npx wrangler login
-npx wrangler whoami
-npx wrangler deploy
-```
+Open Web Connect from the Android home screen, choose resolution and DPI, create a code, enter it in the browser, compare verification and approve. When Start Desktop is enabled, press it. The phone should show the existing touchpad and the browser should show the independent landscape workspace. Fullscreen targets the screen container; Esc exits.
 
-Choose the Cloudflare account with the existing mirrorexpand-signal Worker. Wrangler deploys the Worker and creates its SQLite Durable Object binding SIGNAL via the v1 migration. Do not manually add a binding first. Keep the existing workers.dev URL and Namecheap/GitHub Pages settings. Visit https://mirrorexpand-signal.mirrorexpand-com.workers.dev/ and expect JSON with service MirrorExpand Signal and version 1.0. In Cloudflare dashboard check Bindings for SIGNAL. If deployment fails, keep the error and do not delete the existing Worker.
+The wireless workspace uses a private own-content virtual display and the existing DeskPresentation/DeskHost, with PixelCopy of the presentation window and the existing JPEG/canvas WebRTC transport. Native external games are not streamed in wireless mode; wired behavior is unchanged. Android/OEM support for private display windows and PixelCopy must be tested on hardware. The app does not fall back to mirroring if private display creation fails. Keep the phone foreground during streaming. Resolution/DPI changes are applied on Start Desktop; rebuilding the display can reload the workspace.
 
-Upload website v1.4 files to GitHub Pages root, preserving CNAME. Install Android v2.9. Choose matching network modes (Local first; STUN assisted if needed). Create a code on phone, enter on PC, compare the verification string, approve on phone, wait for readiness, then Start Desktop. No Messenger needed. Reset both sides to create a fresh session if necessary.
+Test 720p/160 DPI first, then 1080p/120 DPI, touchpad, browser pointer, keyboard, widgets, fullscreen, reconnect, and wired desktop regression. Android compilation and real device/browser streaming have not been verified in the build environment.
 
-Security: HTTPS, random 256-bit role tokens, phone approval with verification string, six-digit code, per-IP and global join limits, per-token request limits, five-minute signaling expiry, bounded queues, no account. SDP/ICE may contain IP addresses; temporary messages are stored in Cloudflare SQLite and removed on close or expiry cleanup. Do not log request bodies or share tokens. Disable detailed request logging if not needed. Public beta only: abuse controls are basic; single Durable Object is a capacity bottleneck. No TURN relay. Polling exchanges candidates incrementally (~1.2 seconds plus network latency), not WebSocket push. ICE restart is limited to two attempts while signaling session is alive. After expiry, direct streaming can continue but fresh pairing is needed for recovery. Free tier quotas apply; monitor dashboard usage. No guarantee of background WebView execution or cross-network connectivity.
+## USB Web Connect (v3.0 / v1.5 USB revision)
+Connect a USB data cable, enable USB tethering in Android settings, select USB Web Connect on both clients, then pair normally and start desktop. Keep internet access for HTTPS signaling (mobile data may be needed). USB mode uses host ICE candidates only, not STUN. Disable Wi-Fi and other PC network interfaces for a USB-only test. Android interface names and browser selected ICE addresses are diagnostic hints, not proof of USB routing. No WebUSB, ADB, offline signaling or forced interface binding is implemented. USB tethering availability depends on phone and computer OS.
