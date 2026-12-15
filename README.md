@@ -1,3 +1,7 @@
+# Web Connect v1.4
+
+For automatic pairing and deployment see [SMART-CONNECT-SETUP.md](SMART-CONNECT-SETUP.md). The older instructions below describe manual fallback.
+
 # MirrorExpand Web Connect v1.3
 
 Experimental companion for MirrorExpand Desktop v2.8 (`com.mirrorexpand`). Official portal: https://access.mirrorexpand.com/.
