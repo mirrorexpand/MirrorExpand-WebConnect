@@ -17,3 +17,6 @@ Stable signaling only means SDP exchange succeeded. ICE connected and an open da
 
 ## Limits and privacy
 Uses Google public STUN to assist candidate discovery; no TURN relay or cloud signaling. STUN can see network address metadata, but does not carry desktop frames. Direct connection is not guaranteed. Manual pairing only; no accounts. WebRTC encrypts traffic; exchange SDP privately with a trusted peer. Temporary app switching no longer explicitly destroys the session, but Android can suspend or kill the process; no foreground service or guaranteed background connection. Streaming pauses while the activity is stopped. PixelCopy/JPEG/canvas streaming remains experimental, about 6 FPS target. Only MirrorExpand's own workspace is captured. No independent virtual display. Android build and real-device WebRTC tests remain pending.
+
+## v1.3.1 / Android v2.8.2
+Choose matching Local network or STUN assisted mode on both devices. Generate a fresh offer, paste on phone, generate and copy answer promptly, paste on PC and Connect. If ICE fails, reset both and repeat; no automatic ICE restart or TURN relay is provided. Keep phone visible during negotiation where possible. Deploy all files to repository root and retain CNAME.
