@@ -2,9 +2,9 @@
 
 **Wireless browser-based desktop for MirrorExpand Android**
 
-[Open Web Connect](https://mirrorexpand.github.io/MirrorExpand-WebConnect/) · [Repository](https://github.com/mirrorexpand/MirrorExpand-WebConnect)
+[Open Web Connect](https://access.mirrorexpand.com/) · [Repository](https://github.com/mirrorexpand/MirrorExpand-WebConnect)
 
-Web Connect v1.0 is an experimental companion to MirrorExpand Desktop v2.7 (`com.mirrorexpand`). It streams the app's own desktop workspace to a computer browser and forwards mouse and keyboard input over WebRTC. No desktop software, mandatory account, root access or paid signaling service is required for the intended local-network setup.
+Web Connect v1.2 is an experimental companion to MirrorExpand Desktop v2.7 (`com.mirrorexpand`). It streams the app's own desktop workspace to a computer browser and forwards mouse and keyboard input over WebRTC. No desktop software, mandatory account, root access or paid signaling service is required for the intended local-network setup.
 
 ## Requirements
 
@@ -15,17 +15,20 @@ Web Connect v1.0 is an experimental companion to MirrorExpand Desktop v2.7 (`com
 
 ## 1. Website deployment (repository owner)
 
-1. Extract `MirrorExpand-WebConnect-v1.0.zip`.
+1. Extract `MirrorExpand-WebConnect-v1.2.zip`.
 2. Open the [repository](https://github.com/mirrorexpand/MirrorExpand-WebConnect).
-3. Choose **Add file → Upload files** and upload `index.html`, `client.js` and this `README.md` directly to the repository root. Commit the changes to `main`.
+3. Choose **Add file → Upload files** and upload all six files (`index.html`, `style.css`, `client.js`, `ui.js`, `icon.png`, `README.md`) directly to the repository root. Commit the changes to `main`.
 4. Open [Settings → Pages](https://github.com/mirrorexpand/MirrorExpand-WebConnect/settings/pages).
 5. Under Build and deployment, choose **Deploy from a branch**, `main`, `/ (root)`, then Save. Skip this step if already configured.
-6. Wait for the Pages deployment to succeed in the Actions tab. Open the [live website](https://mirrorexpand.github.io/MirrorExpand-WebConnect/) and confirm that the Generate offer button appears.
+6. Wait for the Pages deployment to succeed in the Actions tab. Open the [live website](https://access.mirrorexpand.com/) and confirm that the Generate offer button appears.
 
 ```text
 MirrorExpand-WebConnect/
 ├── index.html
 ├── client.js
+├── style.css
+├── ui.js
+├── icon.png
 └── README.md
 ```
 
@@ -44,7 +47,7 @@ Android compilation and end-to-end device testing of this experimental release h
 ## 3. Pair the phone and computer
 
 1. Connect both devices to the same trusted LAN.
-2. Open https://mirrorexpand.github.io/MirrorExpand-WebConnect/ on the computer.
+2. Open https://access.mirrorexpand.com/ on the computer.
 3. Click **1. Generate offer / reconnect** and wait for `Offer ready`.
 4. Click **Copy offer**. Privately transfer the entire JSON message to your phone (do not use a public post or issue).
 5. In the Android Web Connect dialog, paste the message into **Paste browser offer**.
@@ -116,8 +119,16 @@ Use the [GitHub Issues page](https://github.com/mirrorexpand/MirrorExpand-WebCon
 
 ---
 
-**MirrorExpand Project** — Web Connect v1.0 experimental · Companion to MirrorExpand Desktop v2.7.
+**MirrorExpand Project** — Web Connect v1.2 experimental · Companion to MirrorExpand Desktop v2.7.
 
 ## Website v1.1
 
 Visual refresh using the Android app icon and desktop palette. Upload all files in this package to the repository root. Compatible with Android v2.7; pairing protocol unchanged.
+
+## v1.2 connection stability
+
+The browser now accepts an answer only while waiting in `have-local-offer`, locks the Connect button during negotiation, and clears old session descriptions after acceptance or disconnect. Generate a fresh offer and phone answer for every new session. A temporary network interruption may recover through ICE; a failed session requires manual pairing again. Diagnostics show signaling, ICE, input channel, video frames and available transport statistics. The pairing panel hides when video starts; Show pairing restores it.
+
+Custom domain: `access.mirrorexpand.com` should be configured in GitHub Pages with HTTPS enforced and a Namecheap CNAME `access` pointing to `mirrorexpand.github.io`. Keep the existing repository CNAME file if present. Relative asset URLs also support the original GitHub Pages project path. No Android code changes are required for the existing v2.7 protocol. Live device compatibility remains unverified.
+
+If the old stable-state error persists, hard refresh (Ctrl+F5), stop the phone session and generate a fresh offer. If ICE connects but video stalls, return to the phone desktop and check decoded frames. Never publish pairing JSON or private network details.
