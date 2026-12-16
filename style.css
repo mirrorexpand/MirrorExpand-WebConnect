@@ -8,3 +8,5 @@
 #video{cursor:none} #video:focus-visible{outline:none}
 
 #video.localCursor{cursor:default}
+
+.controls select{background:#101c2f;color:#eef4ff;border:1px solid #53647c;border-radius:6px;padding:8px;max-width:100%}.controls #audioHint{flex-basis:100%;color:#aabbd0}
