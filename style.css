@@ -6,3 +6,5 @@
 #code{box-sizing:border-box;width:100%;padding:12px;background:#0a121f;color:#eef3fa;border:1px solid #2a3e5e;border-radius:6px;font-size:20px;letter-spacing:3px}#smart{margin:10px 0}#pair details{margin-top:12px}
 
 #video{cursor:none} #video:focus-visible{outline:none}
+
+#video.localCursor{cursor:default}
