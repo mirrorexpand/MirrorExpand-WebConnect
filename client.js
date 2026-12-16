@@ -14,9 +14,9 @@ $('stop').onclick=()=>stop();video.controls=false; $('full').onclick=async()=>{t
 video.addEventListener('playing',()=>{if(pc?.connectionState==='connected'&&video.videoWidth&&desktopStarted){phase='connected';status('Connected');panel(true);}});controls();
 function point(e){const r=video.getBoundingClientRect(),w=video.videoWidth,h=video.videoHeight;if(!w||!h)return null;const s=Math.min(r.width/w,r.height/h),dw=w*s,dh=h*s;return {x:Math.max(0,Math.min(1,(e.clientX-r.left-(r.width-dw)/2)/dw)),y:Math.max(0,Math.min(1,(e.clientY-r.top-(r.height-dh)/2)/dh))};}
 video.addEventListener('pointerenter',()=>{if($('localCursor').checked)send({t:'cursor-local'});});video.addEventListener('pointerleave',()=>send({t:'cursor-remote'}));$('localCursor').onchange=()=>{video.classList.toggle('localCursor',$('localCursor').checked);send({t:$('localCursor').checked?'cursor-local':'cursor-remote'});};
-video.onpointerdown=e=>{const p=point(e);if(!p)return;video.focus();if(e.button===2){send({t:'right',...p});return;}if(e.button!==0)return;down={p,x:e.clientX,y:e.clientY,drag:false};video.setPointerCapture(e.pointerId);};
-video.onpointermove=e=>{const p=point(e);if(!p)return;if(down&&!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down.drag=true;send({t:'down',...down.p});}if(performance.now()-lastMove>8){send({t:'move',...p});lastMove=performance.now();}};
-video.onpointerup=e=>{if(!down)return;const p=point(e)||down.p;send({t:down.drag?'up':'click',...p});down=null;};video.onpointercancel=()=>{down=null;send({t:'release'});};video.oncontextmenu=e=>e.preventDefault();video.addEventListener('wheel',e=>{e.preventDefault();const p=point(e);if(p)send({t:'wheel',...p,dx:-e.deltaX/100,dy:-e.deltaY/100});},{passive:false});
+video.onpointerdown=e=>{if(e.pointerType==='touch')return touchDown(e);const p=point(e);if(!p)return;video.focus();if(e.button===2){send({t:'right',...p});return;}if(e.button!==0)return;down={p,x:e.clientX,y:e.clientY,drag:false};video.setPointerCapture(e.pointerId);};
+video.onpointermove=e=>{if(e.pointerType==='touch')return touchMove(e);const p=point(e);if(!p)return;if(down&&!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down.drag=true;send({t:'down',...down.p});}if(performance.now()-lastMove>8){send({t:'move',...p});lastMove=performance.now();}};
+video.onpointerup=e=>{if(e.pointerType==='touch')return touchUp(e);if(!down)return;const p=point(e)||down.p;send({t:down.drag?'up':'click',...p});down=null;};video.onpointercancel=e=>{if(e.pointerType==='touch')return touchCancel(e);down=null;send({t:'release'});};video.oncontextmenu=e=>e.preventDefault();video.addEventListener('wheel',e=>{e.preventDefault();const p=point(e);if(p)send({t:'wheel',...p,dx:-e.deltaX/100,dy:-e.deltaY/100});},{passive:false});
 const keys={ArrowUp:19,ArrowDown:20,ArrowLeft:21,ArrowRight:22,Tab:61,Enter:66,Backspace:67,Delete:112,Escape:111,Home:122,End:123,PageUp:92,PageDown:93};video.onkeydown=e=>{if(e.key==='Escape'&&document.fullscreenElement)return;if(e.ctrlKey||e.metaKey){const c=e.key.toLowerCase().charCodeAt(0);if(c>=97&&c<=122){e.preventDefault();send({t:'key',code:c-97+29,ctrl:true});}return;}if(e.altKey)return;if(keys[e.key]){e.preventDefault();send({t:'key',code:keys[e.key]});}else if(e.key.length===1){e.preventDefault();send({t:'text',v:e.key});}};window.addEventListener('blur',()=>{down=null;send({t:'release'});});window.addEventListener('pagehide',()=>stop());
 
 const audio=video; audio.muted=true;audio.volume=0.8;
@@ -93,3 +93,44 @@ function videoFrame(data,key){const d=hw.dec;if(!d||d.state!=='configured')retur
 /* The decoded picture goes into the same video element (with the phone's sound), so mouse, keyboard and fullscreen work as before. */
 function showHardware(){if(!hw.canvas)return;hw.shown=true;const t=hw.canvas.captureStream(60).getVideoTracks()[0];
  video.srcObject=new MediaStream([t,...(rtcStream?rtcStream.getAudioTracks():[])]);video.play().catch(()=>{});report('Hardware video: '+hw.codec);}
+
+/* ---------- Touch screens (tablets): tap = click, drag = drag, hold = right-click,
+   two-finger swipe = scroll, two-finger tap = right-click, ⌨ = the tablet's own keyboard ---------- */
+const touches=new Map();let tap=null,holdTimer=0,two=null;
+function touchMid(){const a=[...touches.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};}
+function touchDown(e){e.preventDefault();try{video.setPointerCapture(e.pointerId);}catch{}touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(touches.size===1){const p=point(e);if(!p)return;tap={p,x:e.clientX,y:e.clientY,drag:false,done:false};send({t:'move',...p});
+  clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(tap&&!tap.drag&&!tap.done){tap.done=true;send({t:'right',...tap.p});navigator.vibrate?.(15);}},550);}
+ else if(touches.size===2){clearTimeout(holdTimer);if(tap?.drag)send({t:'up',...tap.p});tap=null;const m=touchMid();two={x:m.x,y:m.y,ax:0,ay:0,moved:false,at:performance.now(),last:0};}}
+function touchMove(e){if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(two&&touches.size>=2){const m=touchMid();two.ax+=m.x-two.x;two.ay+=m.y-two.y;two.x=m.x;two.y=m.y;
+  if(Math.abs(two.ax)+Math.abs(two.ay)>6)two.moved=true;const now=performance.now();
+  if(two.moved&&now-two.last>30&&(Math.abs(two.ax)>1||Math.abs(two.ay)>1)){const p=point({clientX:m.x,clientY:m.y});if(p)send({t:'wheel',...p,dx:two.ax/60,dy:two.ay/60});two.ax=two.ay=0;two.last=now;}
+  return;}
+ if(!tap||tap.done)return;const p=point(e);if(!p)return;
+ if(!tap.drag&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10){tap.drag=true;clearTimeout(holdTimer);send({t:'down',...tap.p});}
+ if(tap.drag){tap.p=p;if(performance.now()-lastMove>16){send({t:'move',...p});lastMove=performance.now();}}}
+function touchUp(e){touches.delete(e.pointerId);
+ if(two){if(!touches.size){if(!two.moved&&performance.now()-two.at<400){const p=point(e);if(p)send({t:'right',...p});}two=null;}return;}
+ clearTimeout(holdTimer);if(!tap)return;const p=point(e)||tap.p;if(!tap.done)send({t:tap.drag?'up':'click',...p});tap=null;}
+function touchCancel(e){touches.delete(e.pointerId);clearTimeout(holdTimer);if(tap?.drag)send({t:'release'});tap=null;if(!touches.size)two=null;}
+
+const kbd=$('kbd'),kbin=$('kbin');
+const touchScreen=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+kbd.hidden=!touchScreen;
+function kbReset(){kbin.value=' ';try{kbin.setSelectionRange(1,1);}catch{}}
+kbd.onpointerdown=e=>e.preventDefault();
+kbd.onclick=()=>{if(document.activeElement===kbin){kbin.blur();return;}kbin.style.pointerEvents='auto';kbReset();kbin.focus({preventScroll:true});kbin.style.pointerEvents='none';};
+kbin.addEventListener('focus',()=>kbd.classList.add('on'));
+kbin.addEventListener('blur',()=>kbd.classList.remove('on'));
+/* Phone and tablet keyboards don't send normal key presses, so typing is read from what the keyboard inserts. */
+kbin.addEventListener('beforeinput',e=>{const t=e.inputType;
+ if(t==='insertCompositionText')return;   // a word still being written (predictive keyboards): sent when finished
+ e.preventDefault();
+ if((t==='insertText'||t==='insertReplacementText')&&e.data)send({t:'text',v:e.data});
+ else if(t==='insertLineBreak'||t==='insertParagraph')send({t:'key',code:66});
+ else if(t==='deleteContentBackward')send({t:'key',code:67});
+ else if(t==='deleteContentForward')send({t:'key',code:112});
+ kbReset();});
+kbin.addEventListener('compositionend',e=>{if(e.data)send({t:'text',v:e.data});setTimeout(kbReset,0);});
+kbin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send({t:'key',code:66});return;}if(keys[e.key]&&e.key!=='Backspace'&&e.key!=='Delete'){e.preventDefault();send({t:'key',code:keys[e.key]});}});

@@ -1,3 +1,15 @@
+# Web Connect website 2.2 — tablets as monitors
+
+Works with MirrorExpand Desktop 3.5 and signal server 1.2 (no app or server change needed).
+On touch screens (tablets, touch laptops) the desktop can be used by touching it:
+- tap = click, drag = drag, hold for half a second = right-click
+- two-finger swipe = scroll, two-finger tap = right-click
+- the round ⌨ button (bottom right, also in fullscreen) opens the tablet's own keyboard; typing, Backspace and Enter go to the desktop. Predictive keyboards send each word when it's finished.
+- the page doesn't scroll or zoom while touching the desktop.
+A mouse and keyboard work as before. On a borrowed tablet, untick "Remember this computer" when approving.
+
+---
+
 # Web Connect — MirrorExpand Desktop 3.5 / website 2.1 / signal server 1.2
 
 ## New in 3.5 / 2.1 / 1.2
