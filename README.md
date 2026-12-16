@@ -1,4 +1,34 @@
-# Web Connect — MirrorExpand Desktop 3.4 / Web Connect website 2.0
+# Web Connect — MirrorExpand Desktop 3.5 / website 2.1 / signal server 1.2
+
+## New in 3.5 / 2.1 / 1.2
+**Hardware video (H.264).** When the computer's browser can decode H.264 (Chrome, Edge, Safari 16.4+, recent Firefox),
+the private desktop display draws straight into the phone's hardware H.264 encoder (MediaCodec, Baseline, low latency).
+The encoded video goes once, unchanged, over a WebRTC data channel ("h264", ordered, 60 KB pieces) and the browser
+decodes it with WebCodecs, then shows it in the same video element (so mouse, keyboard, fullscreen and sound work as
+before). No screenshots, no JPEG, no second compression. 6 Mbps at 1280 × 720, 10 Mbps at 1920 × 1080, 60% when hot.
+- Falls back to the picture path by itself when the browser can't decode H.264, the phone's encoder can't do the size,
+  or decoding keeps failing. Turn it off in Advanced › Hardware video.
+- If the network or the computer falls behind, frames are skipped up to the next key frame (asked for at once), so the
+  picture never lags further and further behind.
+- 854 × 480 became 848 × 477 (encoders like sizes divisible by 16).
+
+**Trusted computers.** When approving a computer, "Remember this computer" (on by default) makes the phone send that
+browser a secret over the encrypted channel. Next time: open Web Connect on the phone (it waits for its computers by
+itself), then press **Connect to (phone)** in the browser. No code, no approval. The server only sees a hash of a random
+phone id (the "room") and a one-time HMAC proof of a random challenge; the phone checks the proof itself. Remove
+computers on the phone, or Forget the phone in the browser. Only one computer at a time; a room can't be joined with a
+code.
+
+**Deploy in this order:** 1) signal server 1.2 (`npx wrangler deploy`, check the root page says 1.2; 1.1 clients keep
+working), 2) website 2.1 files to GitHub Pages (keep CNAME), hard refresh, 3) app 3.5 (versionCode 32).
+
+**Test:** pair with a code (leave Remember ticked) → Advanced › Connection details should show "Remembered …",
+"Hardware video (H.264)" and "Video codec avc1…"; in the browser, Connection details show "Video path: hardware H.264".
+Disconnect, reopen Web Connect on the phone ("Waiting for your computers…"), press Connect to (phone) in the browser.
+
+---
+
+# Earlier: MirrorExpand Desktop 3.4 / Web Connect website 2.0
 
 Rebuilt on MirrorExpand Desktop 2.6 (app widgets, organized right-click menu) with the Web Connect feature from 3.3, improved.
 Signal server 1.1 is unchanged. Web Connect website 1.8 still works with this app; website 2.0 is recommended.
@@ -30,4 +60,4 @@ Signal server 1.1 is unchanged. Web Connect website 1.8 still works with this ap
 6. Wired monitor desktop: check it still works as in 2.6.
 
 ## Not done yet
-Hardware H.264 encoding straight from the virtual display (the biggest remaining improvement), trusted computers (needs a signal server change), offline pairing. Not compiled with the Android SDK or tested on a device here.
+Offline pairing (no internet). Not compiled with the Android SDK or tested on a device here; the H.264 path was tested in a browser with a real H.264 stream, and the server with its tests.
