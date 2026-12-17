@@ -1,3 +1,12 @@
+# Web Connect sound fix — Desktop 3.6 / website 2.3
+
+- The Sound choice on the computer now controls the phone too (no need to set it on both).
+- "Computer only": the phone mutes its own media sound once sound is playing, and unmutes when you switch back or disconnect. If a phone stops sharing sound while muted, the app notices within about 1.5 s, unmutes, and tells the computer to turn the phone volume down instead.
+- Turning sound on from the computer shows the "Start now" sound permission on the phone the first time in a session.
+- Signal server unchanged (1.2).
+
+---
+
 # Web Connect website 2.2 — tablets as monitors
 
 Works with MirrorExpand Desktop 3.5 and signal server 1.2 (no app or server change needed).
